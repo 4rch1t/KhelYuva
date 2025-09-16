@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#ff6b35">
+    <title>KhelYuva - Democratizing Sports Talent Discovery with AI</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/control_utils/control_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
+    <style>
+        :root {
+            --primary-white: #ffffff;
+            --primary-black: #1a1a1a;
+            --accent-orange: #ff6b35;
+            --accent-green: #00d4aa;
+            --accent-blue: #0066ff;
+            --accent-red: #ff4757;
+            --accent-yellow: #ffa502;
+            --accent-purple: #8b5cf6;
+            --sport-orange: #ff6b35;
+            --sport-blue: #0066ff;
+            --sport-green: #00d4aa;
+            --sport-red: #ff4757;
+            --sport-yellow: #ffa502;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-400: #94a3b8;
+            --gray-500: #64748b;
+            --gray-600: #475569;
+            --gray-700: #334155;
+            --gray-800: #1e293b;
+            --gray-900: #0f172a;
+        }
+        
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .font-mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .sporty-shadow {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+        
+        .sporty-shadow-lg {
+            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.15), 0 8px 16px -4px rgba(0, 0, 0, 0.1);
+        }
+        
+        .sporty-border {
+            border: 2px solid var(--sport-orange);
+        }
+        
+        .sporty-gradient {
+            background: var(--sport-orange);
+        }
+        
+        .sporty-gradient-alt {
+            background: var(--sport-green);
+        }
+        
+        .sporty-card {
+            background: rgba(255, 255, 255, 0.95);
+            border: 2px solid transparent;
+            border-radius: 16px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            backdrop-filter: blur(10px);
+        }
+        
+        .sporty-card:hover {
+            transform: translateY(-8px) scale(1.02);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            border-color: var(--sport-orange);
+        }
+        
+        .sporty-button {
+            border-radius: 12px;
+            border: 2px solid transparent;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+        
+        .sporty-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.3);
+            transition: left 0.6s;
+        }
+        
+        .sporty-button:hover::before {
+            left: 100%;
+        }
+        
+        .sporty-button:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+        }
+        
+        .text-sporty-gradient {
+            color: var(--sport-orange);
+        }
+        
+        .text-sporty-gradient-alt {
+            color: var(--sport-green);
+        }
+        
+        .section-divider {
+            height: 3px;
+            background: var(--sport-orange);
+            border-radius: 2px;
+        }
+        
+        .page { display: none; }
+        .page.active { display: block; }
+        .nav-link { 
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 600;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+        .nav-link:hover { 
+            color: var(--sport-orange);
+            transform: translateY(-2px);
+        }
+        .nav-link.active { 
+            color: var(--sport-orange); 
+            border-bottom: 3px solid var(--sport-orange);
+        }
+        
+        .hero-gradient { 
+            background: var(--sport-orange);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-gradient::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+            opacity: 0.3;
+        }
+        
+        .card-hover { 
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover { 
+            transform: translateY(-12px) scale(1.03); 
+            box-shadow: 0 30px 60px rgba(0,0,0,0.2);
+        }
+        
+        .sporty-input {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid var(--gray-200);
+            border-radius: 12px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 500;
+        }
+        
+        .sporty-input:focus {
+            background: rgba(255, 255, 255, 1);
+            border-color: var(--sport-orange);
+            box-shadow: 0 0 0 4px rgba(255, 107, 53, 0.1);
+            transform: scale(1.02);
+        }
+        
+        .sporty-progress {
+            background: var(--gray-200);
+            border-radius: 12px;
+            overflow: hidden;
+            height: 8px;
+        }
+        
+        .sporty-progress-fill {
+            background: var(--sport-orange);
+            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            height: 100%;
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .bounce-animation {
+            animation: bounce 1s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .sporty-bg {
+            background: var(--gray-50);
+        }
+        
+        .auth-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 2px solid rgba(255, 107, 53, 0.2);
+        }
+        
+        .auth-form {
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 16px;
+            border: 2px solid var(--gray-200);
+        }
+        
+        .auth-form:hover {
+            border-color: var(--sport-orange);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="sporty-bg min-h-screen">
+    <!-- Navigation -->
+    <nav class="sporty-card fixed w-full top-4 left-4 right-4 z-50 sporty-shadow-lg" style="margin: 0 16px;">
+        <div class="max-w-7xl mx-auto px-6 py-4">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center">
+                    <div class="flex-shrink-0">
+                        <h1 class="text-4xl font-black text-sporty-gradient">KhelYuva</h1>
+                        <p class="text-sm font-mono text-gray-600 tracking-widest">AI-POWERED SPORTS</p>
+                    </div>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-8">
+                        <a href="#" class="nav-link text-gray-700 hover:text-orange-500 px-4 py-3 text-sm font-bold uppercase tracking-wider" data-page="landing">Home</a>
+                        <a href="#" class="nav-link text-gray-700 hover:text-orange-500 px-4 py-3 text-sm font-bold uppercase tracking-wider" data-page="athlete-portal">Athlete Portal</a>
+                        <a href="#" class="nav-link text-gray-700 hover:text-orange-500 px-4 py-3 text-sm font-bold uppercase tracking-wider" data-page="features">Features</a>
+                        <a href="#" class="nav-link text-gray-700 hover:text-orange-500 px-4 py-3 text-sm font-bold uppercase tracking-wider" data-page="dashboard">Dashboard</a>
+                        <a href="#" class="nav-link text-gray-700 hover:text-orange-500 px-4 py-3 text-sm font-bold uppercase tracking-wider" data-page="about">About</a>
+                        <a href="#" class="nav-link text-gray-700 hover:text-orange-500 px-4 py-3 text-sm font-bold uppercase tracking-wider" data-page="auth">Login</a>
+                    </div>
+                </div>
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" class="text-gray-700 hover:text-orange-500 focus:outline-none focus:text-orange-500 transition-colors">
+                        <i class="fas fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile menu -->
+        <div id="mobile-menu" class="md:hidden hidden sporty-card mt-4 sporty-shadow">
+            <div class="px-6 pt-6 pb-8 space-y-3">
+                <a href="#" class="nav-link block px-4 py-3 text-base font-bold text-gray-700 hover:text-orange-500 uppercase tracking-wider" data-page="landing">Home</a>
+                <a href="#" class="nav-link block px-4 py-3 text-base font-bold text-gray-700 hover:text-orange-500 uppercase tracking-wider" data-page="athlete-portal">Athlete Portal</a>
+                <a href="#" class="nav-link block px-4 py-3 text-base font-bold text-gray-700 hover:text-orange-500 uppercase tracking-wider" data-page="features">Features</a>
+                <a href="#" class="nav-link block px-4 py-3 text-base font-bold text-gray-700 hover:text-orange-500 uppercase tracking-wider" data-page="dashboard">Dashboard</a>
+                <a href="#" class="nav-link block px-4 py-3 text-base font-bold text-gray-700 hover:text-orange-500 uppercase tracking-wider" data-page="about">About</a>
+                <a href="#" class="nav-link block px-4 py-3 text-base font-bold text-gray-700 hover:text-orange-500 uppercase tracking-wider" data-page="auth">Login</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Authentication Page -->
+    <div id="auth" class="page">
+        <div class="min-h-screen sporty-bg flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-md w-full space-y-8">
+                <!-- Auth Container -->
+                <div class="auth-container sporty-shadow-lg p-8">
+                    <!-- Logo -->
+                    <div class="text-center mb-8">
+                        <h1 class="text-4xl font-black text-sporty-gradient mb-2">KhelYuva</h1>
+                        <p class="text-gray-600 font-semibold">AI-Powered Sports Analytics</p>
+                    </div>
+
+                    <!-- Auth Tabs -->
+                    <div class="flex mb-8">
+                        <button id="login-tab" class="flex-1 py-3 px-4 text-center font-bold text-orange-500 border-b-2 border-orange-500">
+                            Login
+                        </button>
+                        <button id="signup-tab" class="flex-1 py-3 px-4 text-center font-bold text-gray-500 border-b-2 border-transparent hover:text-orange-500">
+                            Sign Up
+                        </button>
+                    </div>
+
+                    <!-- Login Form -->
+                    <form id="login-form" class="space-y-6">
+                        <div class="auth-form p-6">
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2">Email Address</label>
+                                    <input type="email" required class="sporty-input w-full px-4 py-3" placeholder="Enter your email">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2">Password</label>
+                                    <input type="password" required class="sporty-input w-full px-4 py-3" placeholder="Enter your password">
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <label class="flex items-center">
+                                        <input type="checkbox" class="rounded border-gray-300 text-orange-500 focus:ring-orange-500">
+                                        <span class="ml-2 text-sm text-gray-600">Remember me</span>
+                                    </label>
+                                    <a href="#" class="text-sm text-orange-500 hover:text-orange-600 font-semibold">Forgot password?</a>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="sporty-button sporty-gradient text-white w-full py-4 text-lg font-bold">
+                            <i class="fas fa-sign-in-alt mr-2"></i>Login
+                        </button>
+                    </form>
+
+                    <!-- Signup Form -->
+                    <form id="signup-form" class="space-y-6 hidden">
+                        <div class="auth-form p-6">
+                            <div class="space-y-4">
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-sm font-bold text-gray-700 mb-2">First Name</label>
+                                        <input type="text" required class="sporty-input w-full px-4 py-3" placeholder="First name">
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-bold text-gray-700 mb-2">Last Name</label>
+                                        <input type="text" required class="sporty-input w-full px-4 py-3" placeholder="Last name">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2">Email Address</label>
+                                    <input type="email" required class="sporty-input w-full px-4 py-3" placeholder="Enter your email">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2">Password</label>
+                                    <input type="password" required class="sporty-input w-full px-4 py-3" placeholder="Create a password">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2">Confirm Password</label>
+                                    <input type="password" required class="sporty-input w-full px-4 py-3" placeholder="Confirm your password">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-bold text-gray-700 mb-2">Sport Interest</label>
+                                    <select class="sporty-input w-full px-4 py-3">
+                                        <option>Select your primary sport</option>
+                                        <option>Athletics</option>
+                                        <option>Basketball</option>
+                                        <option>Football</option>
+                                        <option>Cricket</option>
+                                        <option>Swimming</option>
+                                        <option>Gymnastics</option>
+                                        <option>Other</option>
+                                    </select>
+                                </div>
+                                <div class="flex items-center">
+                                    <input type="checkbox" required class="rounded border-gray-300 text-orange-500 focus:ring-orange-500">
+                                    <span class="ml-2 text-sm text-gray-600">I agree to the <a href="#" class="text-orange-500 hover:text-orange-600 font-semibold">Terms & Conditions</a></span>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="submit" class="sporty-button sporty-gradient text-white w-full py-4 text-lg font-bold">
+                            <i class="fas fa-user-plus mr-2"></i>Create Account
+                        </button>
+                    </form>
+
+                    <!-- Social Login -->
+                    <div class="mt-8">
+                        <div class="relative">
+                            <div class="absolute inset-0 flex items-center">
+                                <div class="w-full border-t border-gray-300"></div>
+                            </div>
+                            <div class="relative flex justify-center text-sm">
+                                <span class="px-2 bg-white text-gray-500 font-semibold">Or continue with</span>
+                            </div>
+                        </div>
+                        <div class="mt-6 grid grid-cols-2 gap-3">
+                            <button class="sporty-button sporty-card text-gray-700 py-3 font-bold">
+                                <i class="fab fa-google mr-2"></i>Google
+                            </button>
+                            <button class="sporty-button sporty-card text-gray-700 py-3 font-bold">
+                                <i class="fab fa-facebook mr-2"></i>Facebook
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Back to Home -->
+                    <div class="mt-8 text-center">
+                        <a href="#" class="text-orange-500 hover:text-orange-600 font-semibold" data-page="landing">
+                            <i class="fas fa-arrow-left mr-2"></i>Back to Home
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Landing Page -->
+    <div id="landing" class="page active">
+        <!-- Hero Section -->
+        <section class="hero-gradient pt-24 pb-32 relative overflow-hidden">
+            <!-- Background Pattern -->
+            <div class="absolute inset-0 opacity-20">
+                <div class="absolute top-20 left-20 w-32 h-32 border-4 border-white rotate-45 pulse-animation"></div>
+                <div class="absolute top-40 right-32 w-24 h-24 border-4 border-white rotate-12 bounce-animation"></div>
+                <div class="absolute bottom-32 left-1/3 w-16 h-16 border-4 border-white rotate-45 pulse-animation"></div>
+                <div class="absolute bottom-20 right-20 w-20 h-20 border-4 border-white rotate-12 bounce-animation"></div>
+            </div>
+            
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="text-center">
+                    <div class="mb-8">
+                        <span class="inline-block px-8 py-3 sporty-card text-orange-600 font-bold text-sm uppercase tracking-widest mb-4 sporty-shadow">
+                            🏆 AI-POWERED SPORTS ANALYTICS
+                        </span>
+                    </div>
+                    <h1 class="text-6xl md:text-8xl font-black text-white mb-8 leading-tight">
+                        Democratizing Sports
+                        <span class="text-sporty-gradient block">Talent Discovery</span>
+                    </h1>
+                    <p class="text-xl md:text-2xl text-white mb-12 max-w-4xl mx-auto leading-relaxed font-semibold">
+                        Revolutionary AI-powered platform that discovers hidden sports talent through 
+                        <span class="text-yellow-300 font-bold">automated video analysis</span> and 
+                        <span class="text-yellow-300 font-bold">real-time performance assessment</span>
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-6 justify-center">
+                        <button class="sporty-button sporty-gradient text-white px-12 py-5 text-lg font-bold uppercase tracking-wider" onclick="showPage('athlete-portal')">
+                            <i class="fas fa-rocket mr-3"></i>Get Started
+                        </button>
+                        <button class="sporty-button sporty-card text-gray-700 px-12 py-5 text-lg font-bold uppercase tracking-wider" onclick="showPage('features')">
+                            <i class="fas fa-play mr-3"></i>Watch Demo
+                        </button>
+                    </div>
+                    
+                    <!-- Stats -->
+                    <div class="mt-20 grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+                        <div class="sporty-card p-8 text-center sporty-shadow">
+                            <div class="text-5xl font-black text-sporty-gradient mb-2">10K+</div>
+                            <div class="text-gray-700 font-bold uppercase tracking-wider">Athletes Analyzed</div>
+                        </div>
+                        <div class="sporty-card p-8 text-center sporty-shadow">
+                            <div class="text-5xl font-black text-sporty-gradient mb-2">95%</div>
+                            <div class="text-gray-700 font-bold uppercase tracking-wider">Accuracy Rate</div>
+                        </div>
+                        <div class="sporty-card p-8 text-center sporty-shadow">
+                            <div class="text-5xl font-black text-sporty-gradient mb-2">50+</div>
+                            <div class="text-gray-700 font-bold uppercase tracking-wider">Sports Supported</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Stats Section -->
+        <section class="py-16 bg-white">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="text-center">
+                        <div class="text-4xl font-bold text-blue-600 mb-2">10,000+</div>
+                        <div class="text-gray-600">Athletes Analyzed</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-4xl font-bold text-red-600 mb-2">500+</div>
+                        <div class="text-gray-600">Talent Scouts</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-4xl font-bold text-yellow-600 mb-2">50+</div>
+                        <div class="text-gray-600">Sports Categories</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works -->
+        <section class="py-16 bg-gray-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h2 class="text-3xl font-bold text-center text-gray-900 mb-12">How It Works</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="text-center card-hover bg-white p-6 rounded-lg shadow-md">
+                        <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-video text-2xl text-blue-600"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2">1. Upload Video</h3>
+                        <p class="text-gray-600">Record your fitness test and upload it to our platform</p>
+                    </div>
+                    <div class="text-center card-hover bg-white p-6 rounded-lg shadow-md">
+                        <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-brain text-2xl text-red-600"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2">2. AI Analysis</h3>
+                        <p class="text-gray-600">Our AI analyzes your performance and provides detailed metrics</p>
+                    </div>
+                    <div class="text-center card-hover bg-white p-6 rounded-lg shadow-md">
+                        <div class="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-trophy text-2xl text-yellow-600"></i>
+                        </div>
+                        <h3 class="text-xl font-semibold mb-2">3. Get Discovered</h3>
+                        <p class="text-gray-600">Connect with scouts and coaches who can help advance your career</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Athlete Portal Page -->
+    <div id="athlete-portal" class="page">
+        <div class="pt-24 pb-16 sporty-bg min-h-screen">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h1 class="text-5xl font-black text-sporty-gradient mb-4">Athlete Portal</h1>
+                    <p class="text-xl text-gray-700 max-w-2xl mx-auto font-semibold">Real-time AI-powered exercise analysis and performance tracking</p>
+                </div>
+                
+                <!-- Live Analysis Section -->
+                <div class="sporty-card sporty-shadow-lg p-12 mb-12">
+                    <div class="text-center mb-8">
+                        <h2 class="text-3xl font-black text-sporty-gradient mb-4">Live Exercise Analysis</h2>
+                        <p class="text-gray-600 font-semibold">Select an exercise and start your AI-powered workout session</p>
+                    </div>
+                    
+                    <!-- Exercise Selection -->
+                    <div class="mb-12">
+                        <h3 class="text-2xl font-bold text-gray-700 mb-8 text-center">Select Exercise</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                            <button class="exercise-option sporty-card p-6 text-center hover:scale-110 transition-all duration-300 sporty-shadow" data-exercise="pushups">
+                                <i class="fas fa-dumbbell text-4xl text-sporty-gradient mb-4"></i>
+                                <div class="font-bold text-gray-700 text-lg">Push-ups</div>
+                                <div class="text-gray-500 text-sm mt-2 font-semibold">Upper Body</div>
+                            </button>
+                            <button class="exercise-option sporty-card p-6 text-center hover:scale-110 transition-all duration-300 sporty-shadow" data-exercise="squats">
+                                <i class="fas fa-running text-4xl text-sporty-gradient mb-4"></i>
+                                <div class="font-bold text-gray-700 text-lg">Squats</div>
+                                <div class="text-gray-500 text-sm mt-2 font-semibold">Lower Body</div>
+                            </button>
+                            <button class="exercise-option sporty-card p-6 text-center hover:scale-110 transition-all duration-300 sporty-shadow" data-exercise="bicep-curls">
+                                <i class="fas fa-dumbbell text-4xl text-sporty-gradient mb-4"></i>
+                                <div class="font-bold text-gray-700 text-lg">Bicep Curls</div>
+                                <div class="text-gray-500 text-sm mt-2 font-semibold">Arms</div>
+                            </button>
+                            <button class="exercise-option sporty-card p-6 text-center hover:scale-110 transition-all duration-300 sporty-shadow" data-exercise="jumping-jacks">
+                                <i class="fas fa-star text-4xl text-sporty-gradient mb-4"></i>
+                                <div class="font-bold text-gray-700 text-lg">Jumping Jacks</div>
+                                <div class="text-gray-500 text-sm mt-2 font-semibold">Cardio</div>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Camera Section -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+                        <div>
+                            <h3 class="text-2xl font-bold text-gray-700 mb-6">Camera Feed</h3>
+                            <div class="relative bg-black sporty-border overflow-hidden rounded-2xl" style="aspect-ratio: 4/3;">
+                                <video id="videoElement" autoplay muted playsinline class="w-full h-full object-cover"></video>
+                                <canvas id="outputCanvas" class="absolute top-0 left-0 w-full h-full pointer-events-none"></canvas>
+                                <div id="formFeedback" class="absolute top-4 left-4 right-4 sporty-card text-gray-700 p-4 text-sm hidden">
+                                    <div id="feedbackText">Position yourself in front of the camera</div>
+                                </div>
+                            </div>
+                            <div class="mt-6 flex gap-4">
+                                <button id="startCamera" class="sporty-button sporty-gradient text-white px-8 py-4 font-bold uppercase tracking-wider">
+                                    <i class="fas fa-play mr-2"></i>Start Camera
+                                </button>
+                                <button id="stopCamera" class="sporty-button sporty-card text-gray-700 px-8 py-4 font-bold uppercase tracking-wider" disabled>
+                                    <i class="fas fa-stop mr-2"></i>Stop Camera
+                                </button>
+                                <button id="resetCount" class="sporty-button sporty-card text-gray-700 px-8 py-4 font-bold uppercase tracking-wider">
+                                    <i class="fas fa-refresh mr-2"></i>Reset
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Live Stats -->
+                        <div>
+                            <h3 class="text-2xl font-bold text-gray-700 mb-8">Live Analysis</h3>
+                            <div class="space-y-6">
+                                <div class="sporty-card p-6 sporty-shadow">
+                                    <div class="flex justify-between items-center mb-4">
+                                        <span class="font-bold text-gray-700 text-lg">Reps Counted</span>
+                                        <span id="repCount" class="text-4xl font-black text-sporty-gradient">0</span>
+                                    </div>
+                                    <div class="sporty-progress">
+                                        <div id="repProgress" class="sporty-progress-fill transition-all duration-300" style="width: 0%"></div>
+                                    </div>
+                                </div>
+
+                                <div class="sporty-card p-6 sporty-shadow">
+                                    <div class="flex justify-between items-center mb-4">
+                                        <span class="font-bold text-gray-700 text-lg">Form Score</span>
+                                        <span id="formScore" class="text-4xl font-black text-sporty-gradient">0/100</span>
+                                    </div>
+                                    <div class="sporty-progress">
+                                        <div id="formProgress" class="sporty-progress-fill transition-all duration-300" style="width: 0%"></div>
+                                    </div>
+                                </div>
+
+                                <div class="sporty-card p-6 sporty-shadow">
+                                    <div class="flex justify-between items-center mb-4">
+                                        <span class="font-bold text-gray-700 text-lg">Stability Score</span>
+                                        <span id="stabilityScore" class="text-4xl font-black text-sporty-gradient">0/100</span>
+                                    </div>
+                                    <div class="sporty-progress">
+                                        <div id="stabilityProgress" class="sporty-progress-fill transition-all duration-300" style="width: 0%"></div>
+                                    </div>
+                                </div>
+
+                                <div class="sporty-card p-6 sporty-shadow">
+                                    <div class="flex justify-between items-center mb-4">
+                                        <span class="font-bold text-gray-700 text-lg">Overall Score</span>
+                                        <span id="overallScore" class="text-4xl font-black text-sporty-gradient">0/100</span>
+                                    </div>
+                                    <div class="sporty-progress">
+                                        <div id="overallProgress" class="sporty-progress-fill transition-all duration-300" style="width: 0%"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Exercise Instructions -->
+                            <div class="mt-8 sporty-card p-6 sporty-shadow">
+                                <h4 class="font-bold text-gray-700 mb-4 text-lg">Instructions</h4>
+                                <ul id="exerciseInstructions" class="text-gray-600 space-y-2">
+                                    <li class="flex items-center"><i class="fas fa-check-circle text-orange-400 mr-3"></i>Select an exercise from above</li>
+                                    <li class="flex items-center"><i class="fas fa-check-circle text-orange-400 mr-3"></i>Position yourself in front of the camera</li>
+                                    <li class="flex items-center"><i class="fas fa-check-circle text-orange-400 mr-3"></i>Start the camera and begin exercising</li>
+                                    <li class="flex items-center"><i class="fas fa-check-circle text-orange-400 mr-3"></i>Maintain proper form for accurate counting</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Save Workout Section -->
+                <div class="sporty-card sporty-shadow-lg p-12 mb-12">
+                    <div class="text-center mb-8">
+                        <h2 class="text-3xl font-black text-sporty-gradient mb-4">Workout Summary</h2>
+                        <p class="text-gray-600">Review your performance and save your workout data</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
+                        <div class="sporty-card p-8 text-center sporty-shadow">
+                            <div class="text-4xl font-black text-sporty-gradient mb-2" id="summaryReps">0</div>
+                            <div class="text-gray-600 font-semibold uppercase tracking-wider">Total Reps</div>
+                        </div>
+                        <div class="sporty-card p-8 text-center sporty-shadow">
+                            <div class="text-4xl font-black text-sporty-gradient mb-2" id="summaryFormScore">0</div>
+                            <div class="text-gray-600 font-semibold uppercase tracking-wider">Form Score</div>
+                        </div>
+                        <div class="sporty-card p-8 text-center sporty-shadow">
+                            <div class="text-4xl font-black text-sporty-gradient mb-2" id="summaryOverallScore">0</div>
+                            <div class="text-gray-600 font-semibold uppercase tracking-wider">Overall Score</div>
+                        </div>
+                    </div>
+                    <div class="flex gap-6 justify-center">
+                        <button id="saveWorkout" class="sporty-button sporty-gradient px-12 py-5 text-lg font-bold uppercase tracking-wider" disabled>
+                            <i class="fas fa-save mr-3"></i>Save Workout
+                        </button>
+                        <button id="viewDashboard" class="sporty-button sporty-card px-12 py-5 text-lg font-bold uppercase tracking-wider">
+                            <i class="fas fa-chart-bar mr-3"></i>View Dashboard
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Page -->
+    <div id="features" class="page">
+        <div class="pt-24 pb-16 sporty-bg min-h-screen">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <h1 class="text-5xl font-black text-sporty-gradient mb-8">Features</h1>
+                
+                <!-- AI/ML Analysis Section -->
+                <section class="mb-16">
+                    <div class="sporty-card sporty-shadow-lg p-8">
+                        <div class="flex items-center mb-6">
+                            <i class="fas fa-brain text-4xl text-sporty-gradient mr-4"></i>
+                            <h2 class="text-3xl font-bold text-sporty-gradient">AI/ML Analysis</h2>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div>
+                                <h3 class="text-xl font-bold text-gray-700 mb-4">Advanced Computer Vision</h3>
+                                <ul class="space-y-2 text-gray-600">
+                                    <li><i class="fas fa-check text-orange-500 mr-2"></i>Real-time rep counting</li>
+                                    <li><i class="fas fa-check text-orange-500 mr-2"></i>Jump height measurement</li>
+                                    <li><i class="fas fa-check text-orange-500 mr-2"></i>Form analysis and correction</li>
+                                    <li><i class="fas fa-check text-orange-500 mr-2"></i>Cheat detection algorithms</li>
+                                    <li><i class="fas fa-check text-orange-500 mr-2"></i>Performance benchmarking</li>
+                                </ul>
+                            </div>
+                            <div>
+                                <h3 class="text-xl font-bold text-gray-700 mb-4">Machine Learning Models</h3>
+                                <ul class="space-y-2 text-gray-600">
+                                    <li><i class="fas fa-check text-orange-500 mr-2"></i>Pose estimation and tracking</li>
+                                    <li><i class="fas fa-check text-orange-500 mr-2"></i>Biomechanical analysis</li>
+                                    <li><i class="fas fa-check text-orange-500 mr-2"></i>Injury risk assessment</li>
+                                    <li><i class="fas fa-check text-orange-500 mr-2"></i>Performance prediction</li>
+                                    <li><i class="fas fa-check text-orange-500 mr-2"></i>Personalized recommendations</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- AR Virtual Coach -->
+                <section class="mb-16">
+                    <div class="sporty-card sporty-shadow-lg p-8">
+                        <div class="flex items-center mb-6">
+                            <i class="fas fa-vr-cardboard text-4xl text-sporty-gradient mr-4"></i>
+                            <h2 class="text-3xl font-bold text-sporty-gradient">AR-Based Virtual Coach</h2>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div>
+                                <h3 class="text-xl font-bold text-gray-700 mb-4">Immersive Training</h3>
+                                <p class="text-gray-600 mb-4">Experience personalized coaching through augmented reality technology that overlays real-time feedback and instructions.</p>
+                                <ul class="space-y-2 text-gray-600">
+                                    <li><i class="fas fa-check text-orange-500 mr-2"></i>Real-time form correction</li>
+                                    <li><i class="fas fa-check text-orange-500 mr-2"></i>Virtual training partners</li>
+                                    <li><i class="fas fa-check text-orange-500 mr-2"></i>Interactive workout plans</li>
+                                </ul>
+                            </div>
+                            <div class="sporty-card p-6 text-center sporty-shadow">
+                                <i class="fas fa-mobile-alt text-6xl text-sporty-gradient mb-4"></i>
+                                <p class="text-gray-600 font-semibold">AR features coming soon!</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Offline-First & Rural-Friendly -->
+                <section class="mb-16">
+                    <div class="sporty-card sporty-shadow-lg p-8">
+                        <div class="flex items-center mb-6">
+                            <i class="fas fa-wifi text-4xl text-sporty-gradient mr-4"></i>
+                            <h2 class="text-3xl font-bold text-sporty-gradient">Offline-First & Rural-Friendly</h2>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="text-center sporty-card p-6 sporty-shadow">
+                                <i class="fas fa-download text-3xl text-sporty-gradient mb-4"></i>
+                                <h3 class="text-lg font-bold text-gray-700 mb-2">Offline Mode</h3>
+                                <p class="text-gray-600">Download analysis tools and work without internet connectivity</p>
+                            </div>
+                            <div class="text-center sporty-card p-6 sporty-shadow">
+                                <i class="fas fa-mobile-alt text-3xl text-sporty-gradient mb-4"></i>
+                                <h3 class="text-lg font-bold text-gray-700 mb-2">Low Data Usage</h3>
+                                <p class="text-gray-600">Optimized for low-bandwidth connections in rural areas</p>
+                            </div>
+                            <div class="text-center sporty-card p-6 sporty-shadow">
+                                <i class="fas fa-language text-3xl text-sporty-gradient mb-4"></i>
+                                <h3 class="text-lg font-bold text-gray-700 mb-2">Multi-Language</h3>
+                                <p class="text-gray-600">Support for regional languages and local dialects</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Blockchain Verification -->
+                <section class="mb-16">
+                    <div class="sporty-card sporty-shadow-lg p-8">
+                        <div class="flex items-center mb-6">
+                            <i class="fas fa-link text-4xl text-sporty-gradient mr-4"></i>
+                            <h2 class="text-3xl font-bold text-sporty-gradient">Blockchain Verification</h2>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <div>
+                                <h3 class="text-xl font-bold text-gray-700 mb-4">Transparent & Secure</h3>
+                                <p class="text-gray-600 mb-4">All assessments and achievements are recorded on blockchain for complete transparency and verification.</p>
+                                <ul class="space-y-2 text-gray-600">
+                                    <li><i class="fas fa-check text-orange-500 mr-2"></i>Immutable performance records</li>
+                                    <li><i class="fas fa-check text-orange-500 mr-2"></i>Tamper-proof certificates</li>
+                                    <li><i class="fas fa-check text-orange-500 mr-2"></i>Smart contract verification</li>
+                                </ul>
+                            </div>
+                            <div class="sporty-card p-6 text-center sporty-shadow">
+                                <i class="fas fa-shield-alt text-6xl text-sporty-gradient mb-4"></i>
+                                <p class="text-gray-600 font-semibold">Blockchain integration in development</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dashboard Page -->
+    <div id="dashboard" class="page">
+        <div class="pt-24 pb-16 sporty-bg min-h-screen">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h1 class="text-5xl font-black text-sporty-gradient mb-4">Performance Dashboard</h1>
+                    <p class="text-xl text-gray-600 max-w-2xl mx-auto">Track your fitness journey with real-time analytics and insights</p>
+                </div>
+                
+                <!-- Stats Overview -->
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
+                    <div class="sporty-card sporty-shadow p-8">
+                        <div class="flex items-center">
+                            <i class="fas fa-dumbbell text-3xl text-sporty-gradient mr-4"></i>
+                            <div>
+                                <div class="text-4xl font-black text-sporty-gradient" id="total-sessions">0</div>
+                                <div class="text-gray-600 font-semibold uppercase tracking-wider">Total Sessions</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="sporty-card sporty-shadow p-8">
+                        <div class="flex items-center">
+                            <i class="fas fa-repeat text-3xl text-sporty-gradient mr-4"></i>
+                            <div>
+                                <div class="text-4xl font-black text-sporty-gradient" id="total-reps">0</div>
+                                <div class="text-gray-600 font-semibold uppercase tracking-wider">Total Reps</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="sporty-card sporty-shadow p-8">
+                        <div class="flex items-center">
+                            <i class="fas fa-star text-3xl text-sporty-gradient mr-4"></i>
+                            <div>
+                                <div class="text-4xl font-black text-sporty-gradient" id="average-score">0</div>
+                                <div class="text-gray-600 font-semibold uppercase tracking-wider">Average Score</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="sporty-card sporty-shadow p-8">
+                        <div class="flex items-center">
+                            <i class="fas fa-chart-line text-3xl text-sporty-gradient mr-4"></i>
+                            <div>
+                                <div class="text-4xl font-black text-sporty-gradient" id="accuracy-rate">0%</div>
+                                <div class="text-gray-600 font-semibold uppercase tracking-wider">Accuracy Rate</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Top Performances -->
+                <div class="sporty-card sporty-shadow-lg p-12 mb-12">
+                    <div class="flex justify-between items-center mb-8">
+                        <h2 class="text-3xl font-black text-sporty-gradient">Your Top Performances</h2>
+                        <button id="refresh-dashboard" class="sporty-button sporty-card px-6 py-3 font-bold uppercase tracking-wider">
+                            <i class="fas fa-sync-alt mr-2"></i>Refresh
+                        </button>
+                    </div>
+                    <div id="top-performances" class="space-y-6">
+                        <!-- Dynamic content will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Performance Metrics -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-12">
+                    <div class="sporty-card sporty-shadow p-8">
+                        <h3 class="text-2xl font-bold text-sporty-gradient mb-6">Exercise Distribution</h3>
+                        <div id="exercise-distribution" class="space-y-4">
+                            <!-- Dynamic content will be loaded here -->
+                        </div>
+                    </div>
+
+                    <div class="sporty-card sporty-shadow p-8">
+                        <h3 class="text-2xl font-bold text-sporty-gradient mb-6">Recent Activity</h3>
+                        <div id="recent-activity" class="space-y-4">
+                            <!-- Dynamic content will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Weekly Progress -->
+                <div class="sporty-card sporty-shadow p-8 mb-12">
+                    <h3 class="text-2xl font-bold text-sporty-gradient mb-6">Weekly Progress</h3>
+                    <div id="weekly-progress" class="space-y-4">
+                        <!-- Dynamic content will be loaded here -->
+                    </div>
+                </div>
+
+                <!-- Exercise Statistics -->
+                <div class="sporty-card sporty-shadow p-8">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-2xl font-bold text-sporty-gradient">Exercise Statistics</h3>
+                        <button id="clear-data" class="sporty-button sporty-card text-red-500 px-6 py-3 font-bold uppercase tracking-wider hover:text-red-600">
+                            <i class="fas fa-trash mr-2"></i>Clear All Data
+                        </button>
+                    </div>
+                    <div id="exercise-stats">
+                        <!-- Dynamic content will be loaded here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- About Page -->
+    <div id="about" class="page">
+        <div class="pt-24 pb-16 sporty-bg min-h-screen">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h1 class="text-5xl font-black text-sporty-gradient mb-6">About KhelYuva</h1>
+                    <p class="text-xl text-gray-600 max-w-3xl mx-auto">Revolutionizing sports talent discovery through AI-powered technology</p>
+                </div>
+                
+                <!-- Project Background -->
+                <section class="mb-20">
+                    <div class="sporty-card sporty-shadow-lg p-12">
+                        <h2 class="text-3xl font-black text-sporty-gradient mb-8">Project Background</h2>
+                        <div class="prose max-w-none">
+                            <p class="text-gray-600 mb-6 text-lg leading-relaxed">
+                                KhelYuva was born out of the <span class="text-orange-500 font-semibold">Smart India Hackathon 2024</span> with a vision to democratize sports talent discovery across India. 
+                                Our platform addresses the critical challenge of identifying and nurturing sports talent in rural and semi-urban areas where 
+                                access to professional coaching and assessment tools is limited.
+                            </p>
+                            <p class="text-gray-600 mb-6 text-lg leading-relaxed">
+                                Using cutting-edge <span class="text-orange-500 font-semibold">AI and computer vision technology</span>, we provide automated fitness assessments that can be conducted 
+                                anywhere with just a smartphone. This eliminates geographical barriers and makes talent discovery accessible to 
+                                athletes from all corners of India.
+                            </p>
+                            <p class="text-gray-600 text-lg leading-relaxed">
+                                Our mission is to create a <span class="text-orange-500 font-semibold">level playing field</span> where every athlete, regardless of their location or economic background, 
+                                has the opportunity to showcase their talent and get discovered by scouts and coaches.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Team Section -->
+                <section class="mb-20">
+                    <div class="sporty-card sporty-shadow-lg p-12">
+                        <h2 class="text-3xl font-black text-sporty-gradient mb-12 text-center">Our Team</h2>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-12">
+                            <div class="text-center sporty-card p-8 sporty-shadow">
+                                <div class="w-20 h-20 sporty-gradient rounded-full flex items-center justify-center mx-auto mb-6">
+                                    <i class="fas fa-user text-2xl text-white"></i>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-700 mb-2">Team Lead</h3>
+                                <p class="text-gray-600 font-semibold uppercase tracking-wider">Full Stack Development</p>
+                            </div>
+                            <div class="text-center sporty-card p-8 sporty-shadow">
+                                <div class="w-20 h-20 sporty-gradient rounded-full flex items-center justify-center mx-auto mb-6">
+                                    <i class="fas fa-brain text-2xl text-white"></i>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-700 mb-2">AI/ML Engineer</h3>
+                                <p class="text-gray-600 font-semibold uppercase tracking-wider">Computer Vision & ML</p>
+                            </div>
+                            <div class="text-center sporty-card p-8 sporty-shadow">
+                                <div class="w-20 h-20 sporty-gradient rounded-full flex items-center justify-center mx-auto mb-6">
+                                    <i class="fas fa-mobile-alt text-2xl text-white"></i>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-700 mb-2">Mobile Developer</h3>
+                                <p class="text-gray-600 font-semibold uppercase tracking-wider">Cross-platform Apps</p>
+                            </div>
+                            <div class="text-center sporty-card p-8 sporty-shadow">
+                                <div class="w-20 h-20 sporty-gradient rounded-full flex items-center justify-center mx-auto mb-6">
+                                    <i class="fas fa-paint-brush text-2xl text-white"></i>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-700 mb-2">UI/UX Designer</h3>
+                                <p class="text-gray-600 font-semibold uppercase tracking-wider">User Experience</p>
+                            </div>
+                            <div class="text-center sporty-card p-8 sporty-shadow">
+                                <div class="w-20 h-20 sporty-gradient rounded-full flex items-center justify-center mx-auto mb-6">
+                                    <i class="fas fa-database text-2xl text-white"></i>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-700 mb-2">Backend Developer</h3>
+                                <p class="text-gray-600 font-semibold uppercase tracking-wider">API & Database</p>
+                            </div>
+                            <div class="text-center sporty-card p-8 sporty-shadow">
+                                <div class="w-20 h-20 sporty-gradient rounded-full flex items-center justify-center mx-auto mb-6">
+                                    <i class="fas fa-shield-alt text-2xl text-white"></i>
+                                </div>
+                                <h3 class="text-xl font-bold text-gray-700 mb-2">Security Expert</h3>
+                                <p class="text-gray-600 font-semibold uppercase tracking-wider">Blockchain & Security</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Mission & Vision -->
+                <section class="mb-20">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+                        <div class="sporty-card sporty-shadow p-12">
+                            <div class="flex items-center mb-6">
+                                <i class="fas fa-bullseye text-4xl text-sporty-gradient mr-4"></i>
+                                <h3 class="text-2xl font-bold text-sporty-gradient">Our Mission</h3>
+                            </div>
+                            <p class="text-gray-600 text-lg leading-relaxed">
+                                To democratize sports talent discovery by providing accessible, <span class="text-orange-500 font-semibold">AI-powered assessment tools</span> that help identify 
+                                and nurture athletic potential across all regions of India, regardless of socioeconomic barriers.
+                            </p>
+                        </div>
+                        <div class="sporty-card sporty-shadow p-12">
+                            <div class="flex items-center mb-6">
+                                <i class="fas fa-eye text-4xl text-sporty-gradient mr-4"></i>
+                                <h3 class="text-2xl font-bold text-sporty-gradient">Our Vision</h3>
+                            </div>
+                            <p class="text-gray-600 text-lg leading-relaxed">
+                                To become India's leading platform for sports talent discovery, creating a comprehensive ecosystem that connects 
+                                athletes, coaches, and scouts while promoting <span class="text-orange-500 font-semibold">fair and transparent</span> talent identification processes.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Contact Section -->
+                <section class="mb-20">
+                    <div class="sporty-card sporty-shadow-lg p-12 text-center">
+                        <h2 class="text-3xl font-black text-sporty-gradient mb-6">Get in Touch</h2>
+                        <p class="text-gray-600 mb-8 text-lg">Have questions or want to collaborate? We'd love to hear from you!</p>
+                        <div class="flex flex-col sm:flex-row gap-6 justify-center">
+                            <a href="mailto:contact@khelyuva.com" class="sporty-button sporty-gradient px-8 py-4 text-lg font-bold uppercase tracking-wider">
+                                <i class="fas fa-envelope mr-3"></i>Email Us
+                            </a>
+                            <a href="#" class="sporty-button sporty-card px-8 py-4 text-lg font-bold uppercase tracking-wider">
+                                <i class="fas fa-phone mr-3"></i>Call Us
+                            </a>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <script src="khelyuva.js"></script>
+    <script src="khelyuva-data-storage.js"></script>
+    <script src="khelyuva-pose-detection.js"></script>
+    <script src="khelyuva-dashboard.js"></script>
+    
+    <!-- Auth Page JavaScript -->
+    <script>
+        // Auth page functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginTab = document.getElementById('login-tab');
+            const signupTab = document.getElementById('signup-tab');
+            const loginForm = document.getElementById('login-form');
+            const signupForm = document.getElementById('signup-form');
+            
+            // Tab switching
+            loginTab.addEventListener('click', function() {
+                loginTab.classList.add('font-bold', 'text-orange-500', 'border-b-2', 'border-orange-500');
+                loginTab.classList.remove('text-gray-500', 'border-b-2', 'border-transparent');
+                signupTab.classList.add('text-gray-500', 'border-b-2', 'border-transparent');
+                signupTab.classList.remove('font-bold', 'text-orange-500', 'border-b-2', 'border-orange-500');
+                loginForm.classList.remove('hidden');
+                signupForm.classList.add('hidden');
+            });
+            
+            signupTab.addEventListener('click', function() {
+                signupTab.classList.add('font-bold', 'text-orange-500', 'border-b-2', 'border-orange-500');
+                signupTab.classList.remove('text-gray-500', 'border-b-2', 'border-transparent');
+                loginTab.classList.add('text-gray-500', 'border-b-2', 'border-transparent');
+                loginTab.classList.remove('font-bold', 'text-orange-500', 'border-b-2', 'border-orange-500');
+                signupForm.classList.remove('hidden');
+                loginForm.classList.add('hidden');
+            });
+            
+            // Form submissions (simulated)
+            document.getElementById('login-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                alert('Login functionality will be implemented with backend integration!');
+                // For now, just navigate to landing page
+                showPage('landing');
+            });
+            
+            document.getElementById('signup-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                alert('Signup functionality will be implemented with backend integration!');
+                // For now, just navigate to landing page
+                showPage('landing');
+            });
+        });
+    </script>
+</body>
+</html>
