@@ -17,33 +17,63 @@
     <script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose/pose.js" crossorigin="anonymous"></script>
     <style>
         :root {
+            /* Primary Colors - Sharp Black and White */
             --primary-white: #ffffff;
-            --primary-black: #1a1a1a;
-            --accent-orange: #ff6b35;
-            --accent-green: #00d4aa;
-            --accent-blue: #0066ff;
-            --accent-red: #ff4757;
-            --accent-yellow: #ffa502;
-            --accent-purple: #8b5cf6;
-            --sport-orange: #ff6b35;
+            --primary-black: #000000;
+            --primary-gray: #f5f5f5;
+            --secondary-gray: #e0e0e0;
+            --text-gray: #666666;
+            --text-dark: #1a1a1a;
+            
+            /* Subtle Accent Colors */
+            --accent-orange: #ff8c00;
+            --accent-orange-light: #ffb84d;
+            --accent-orange-dark: #cc7000;
+            --accent-green: #00b894;
+            --accent-green-light: #00cec9;
+            --accent-green-dark: #00a085;
+            
+            /* Legacy support */
+            --sport-orange: #ff8c00;
+            --sport-green: #00b894;
             --sport-blue: #0066ff;
-            --sport-green: #00d4aa;
             --sport-red: #ff4757;
             --sport-yellow: #ffa502;
-            --gray-50: #f8fafc;
-            --gray-100: #f1f5f9;
-            --gray-200: #e2e8f0;
-            --gray-300: #cbd5e1;
-            --gray-400: #94a3b8;
-            --gray-500: #64748b;
-            --gray-600: #475569;
-            --gray-700: #334155;
-            --gray-800: #1e293b;
-            --gray-900: #0f172a;
+            --sport-purple: #8b5cf6;
+            
+            /* Sharp Design Variables */
+            --border-radius: 0px;
+            --border-radius-sm: 2px;
+            --border-radius-md: 4px;
+            --border-width: 2px;
+            --shadow-sharp: 4px 4px 0px rgba(0, 0, 0, 0.1);
+            --shadow-sharp-lg: 8px 8px 0px rgba(0, 0, 0, 0.15);
+            
+            /* Gray Scale */
+            --gray-50: #f5f5f5;
+            --gray-100: #e0e0e0;
+            --gray-200: #cccccc;
+            --gray-300: #b3b3b3;
+            --gray-400: #999999;
+            --gray-500: #666666;
+            --gray-600: #4d4d4d;
+            --gray-700: #333333;
+            --gray-800: #1a1a1a;
+            --gray-900: #000000;
         }
         
         * {
             font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: var(--primary-white);
+            color: var(--text-dark);
+            line-height: 1.5;
+            overflow-x: hidden;
         }
         
         .font-mono {
@@ -51,151 +81,169 @@
         }
         
         .sporty-shadow {
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            box-shadow: var(--shadow-sharp);
         }
         
         .sporty-shadow-lg {
-            box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.15), 0 8px 16px -4px rgba(0, 0, 0, 0.1);
+            box-shadow: var(--shadow-sharp-lg);
         }
         
         .sporty-border {
-            border: 2px solid var(--sport-orange);
+            border: var(--border-width) solid var(--accent-orange);
         }
         
         .sporty-gradient {
-            background: var(--sport-orange);
+            background: var(--accent-orange);
+            color: var(--primary-white);
         }
         
         .sporty-gradient-alt {
-            background: var(--sport-green);
+            background: var(--accent-green);
+            color: var(--primary-white);
+        }
+        
+        .sporty-gradient-dark {
+            background: var(--primary-black);
+            color: var(--primary-white);
         }
         
         .sporty-card {
-            background: rgba(255, 255, 255, 0.95);
-            border: 2px solid transparent;
-            border-radius: 16px;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            backdrop-filter: blur(10px);
+            background: var(--primary-white);
+            border: var(--border-width) solid var(--primary-black);
+            border-radius: var(--border-radius);
+            transition: all 0.2s ease;
+            box-shadow: var(--shadow-sharp);
         }
         
         .sporty-card:hover {
-            transform: translateY(-8px) scale(1.02);
-            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
-            border-color: var(--sport-orange);
+            transform: translate(-2px, -2px);
+            box-shadow: var(--shadow-sharp-lg);
+        }
+        
+        .sporty-card-dark {
+            background: var(--primary-black);
+            border: var(--border-width) solid var(--primary-white);
+            color: var(--primary-white);
+        }
+        
+        .sporty-card-dark:hover {
+            border-color: var(--accent-green);
         }
         
         .sporty-button {
-            border-radius: 12px;
-            border: 2px solid transparent;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            position: relative;
-            overflow: hidden;
+            background: var(--primary-black);
+            color: var(--primary-white);
+            border: var(--border-width) solid var(--primary-black);
+            border-radius: var(--border-radius);
+            padding: 12px 24px;
             font-weight: 700;
-            letter-spacing: 0.05em;
             text-transform: uppercase;
-        }
-        
-        .sporty-button::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: rgba(255, 255, 255, 0.3);
-            transition: left 0.6s;
-        }
-        
-        .sporty-button:hover::before {
-            left: 100%;
+            letter-spacing: 1px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            position: relative;
+            box-shadow: var(--shadow-sharp);
         }
         
         .sporty-button:hover {
-            transform: translateY(-3px) scale(1.05);
-            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            transform: translate(-2px, -2px);
+            box-shadow: var(--shadow-sharp-lg);
+        }
+        
+        .sporty-button:active {
+            transform: translate(0, 0);
+            box-shadow: var(--shadow-sharp);
+        }
+        
+        .sporty-button.sporty-gradient {
+            background: var(--accent-orange);
+            border-color: var(--accent-orange);
+        }
+        
+        .sporty-button.sporty-gradient-alt {
+            background: var(--accent-green);
+            border-color: var(--accent-green);
         }
         
         .text-sporty-gradient {
-            color: var(--sport-orange);
+            color: var(--accent-orange);
         }
         
         .text-sporty-gradient-alt {
-            color: var(--sport-green);
+            color: var(--accent-green);
+        }
+        
+        .text-sporty-gradient-dark {
+            color: var(--text-dark);
         }
         
         .section-divider {
-            height: 3px;
-            background: var(--sport-orange);
-            border-radius: 2px;
+            height: 4px;
+            background: var(--primary-black);
+            border-radius: var(--border-radius);
         }
         
         .page { display: none; }
         .page.active { display: block; }
         .nav-link { 
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: all 0.2s ease;
             font-weight: 600;
             letter-spacing: 0.05em;
             text-transform: uppercase;
         }
         .nav-link:hover { 
-            color: var(--sport-orange);
-            transform: translateY(-2px);
+            color: var(--accent-orange);
         }
         .nav-link.active { 
-            color: var(--sport-orange); 
-            border-bottom: 3px solid var(--sport-orange);
+            color: var(--accent-orange); 
+            border-bottom: 3px solid var(--accent-orange);
         }
         
         .hero-gradient { 
-            background: var(--sport-orange);
+            background: var(--primary-black);
+            color: var(--primary-white);
             position: relative;
             overflow: hidden;
         }
         
-        .hero-gradient::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
-            opacity: 0.3;
-        }
-        
         .card-hover { 
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transition: all 0.2s ease;
         }
         .card-hover:hover { 
-            transform: translateY(-12px) scale(1.03); 
-            box-shadow: 0 30px 60px rgba(0,0,0,0.2);
+            transform: translate(-4px, -4px); 
+            box-shadow: var(--shadow-sharp-lg);
         }
         
         .sporty-input {
-            background: rgba(255, 255, 255, 0.9);
-            border: 2px solid var(--gray-200);
-            border-radius: 12px;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: var(--primary-white);
+            border: var(--border-width) solid var(--primary-black);
+            border-radius: var(--border-radius);
+            padding: 12px 16px;
+            font-size: 16px;
+            transition: all 0.2s ease;
+            width: 100%;
+            box-shadow: inset 2px 2px 0px rgba(0, 0, 0, 0.05);
             font-weight: 500;
         }
         
         .sporty-input:focus {
-            background: rgba(255, 255, 255, 1);
-            border-color: var(--sport-orange);
-            box-shadow: 0 0 0 4px rgba(255, 107, 53, 0.1);
+            outline: none;
+            border-color: var(--accent-orange);
+            box-shadow: inset 2px 2px 0px rgba(0, 0, 0, 0.05), 0 0 0 3px rgba(255, 140, 0, 0.1);
             transform: scale(1.02);
         }
         
         .sporty-progress {
-            background: var(--gray-200);
-            border-radius: 12px;
+            background: var(--secondary-gray);
+            border-radius: var(--border-radius);
             overflow: hidden;
             height: 8px;
+            border: 1px solid var(--primary-black);
         }
         
         .sporty-progress-fill {
-            background: var(--sport-orange);
-            transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            background: var(--accent-orange);
+            transition: width 0.3s ease;
             height: 100%;
         }
         
@@ -217,8 +265,35 @@
             50% { transform: translateY(-10px); }
         }
         
+        .role-card {
+            transition: all 0.2s ease;
+            cursor: pointer;
+            position: relative;
+            z-index: 1;
+        }
+
+        .role-card:hover {
+            transform: translate(-2px, -2px);
+            box-shadow: var(--shadow-sharp-lg);
+        }
+        
+        .role-card:active {
+            transform: translate(0, 0);
+            box-shadow: var(--shadow-sharp);
+        }
+        
         .sporty-bg {
-            background: var(--gray-50);
+            background: var(--primary-white);
+            color: var(--primary-black);
+        }
+        
+        .sporty-bg-alt {
+            background: var(--primary-gray);
+        }
+        
+        .sporty-bg-dark {
+            background: var(--primary-black);
+            color: var(--primary-white);
         }
         
         .auth-container {
@@ -235,27 +310,33 @@
         }
         
         .auth-form:hover {
-            border-color: var(--sport-orange);
+            border-color: var(--accent-orange);
             transform: translateY(-2px);
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
         }
     </style>
 </head>
-<body class="sporty-bg min-h-screen">
+    <body class="sporty-bg min-h-screen" style="background: linear-gradient(135deg, var(--primary-white) 0%, var(--primary-gray) 100%);">
     <!-- Navigation -->
     <nav class="sporty-card fixed w-full top-4 left-4 right-4 z-50 sporty-shadow-lg" style="margin: 0 16px;">
         <div class="max-w-7xl mx-auto px-6 py-4">
             <div class="flex justify-between items-center">
                 <div class="flex items-center">
+                    <div class="flex items-center space-x-4">
+                        <div class="flex-shrink-0">
+                            <img src="logo.png" alt="KhelYuva Logo" class="h-12 w-auto">
+                        </div>
                     <div class="flex-shrink-0">
                         <h1 class="text-4xl font-black text-sporty-gradient">KhelYuva</h1>
                         <p class="text-sm font-mono text-gray-600 tracking-widest">AI-POWERED SPORTS</p>
+                        </div>
                     </div>
                 </div>
                 <div class="hidden md:block">
                     <div class="ml-10 flex items-baseline space-x-8">
                         <a href="#" class="nav-link text-gray-700 hover:text-orange-500 px-4 py-3 text-sm font-bold uppercase tracking-wider" data-page="landing">Home</a>
                         <a href="#" class="nav-link text-gray-700 hover:text-orange-500 px-4 py-3 text-sm font-bold uppercase tracking-wider" data-page="athlete-portal">Athlete Portal</a>
+                        <a href="#" class="nav-link text-gray-700 hover:text-orange-500 px-4 py-3 text-sm font-bold uppercase tracking-wider" data-page="player-search">Search Players</a>
                         <a href="#" class="nav-link text-gray-700 hover:text-orange-500 px-4 py-3 text-sm font-bold uppercase tracking-wider" data-page="features">Features</a>
                         <a href="#" class="nav-link text-gray-700 hover:text-orange-500 px-4 py-3 text-sm font-bold uppercase tracking-wider" data-page="dashboard">Dashboard</a>
                         <a href="#" class="nav-link text-gray-700 hover:text-orange-500 px-4 py-3 text-sm font-bold uppercase tracking-wider" data-page="about">About</a>
@@ -274,6 +355,7 @@
             <div class="px-6 pt-6 pb-8 space-y-3">
                 <a href="#" class="nav-link block px-4 py-3 text-base font-bold text-gray-700 hover:text-orange-500 uppercase tracking-wider" data-page="landing">Home</a>
                 <a href="#" class="nav-link block px-4 py-3 text-base font-bold text-gray-700 hover:text-orange-500 uppercase tracking-wider" data-page="athlete-portal">Athlete Portal</a>
+                <a href="#" class="nav-link block px-4 py-3 text-base font-bold text-gray-700 hover:text-orange-500 uppercase tracking-wider" data-page="player-search">Search Players</a>
                 <a href="#" class="nav-link block px-4 py-3 text-base font-bold text-gray-700 hover:text-orange-500 uppercase tracking-wider" data-page="features">Features</a>
                 <a href="#" class="nav-link block px-4 py-3 text-base font-bold text-gray-700 hover:text-orange-500 uppercase tracking-wider" data-page="dashboard">Dashboard</a>
                 <a href="#" class="nav-link block px-4 py-3 text-base font-bold text-gray-700 hover:text-orange-500 uppercase tracking-wider" data-page="about">About</a>
@@ -380,31 +462,56 @@
                         </button>
                     </form>
 
-                    <!-- Social Login -->
-                    <div class="mt-8">
-                        <div class="relative">
-                            <div class="absolute inset-0 flex items-center">
-                                <div class="w-full border-t border-gray-300"></div>
-                            </div>
-                            <div class="relative flex justify-center text-sm">
-                                <span class="px-2 bg-white text-gray-500 font-semibold">Or continue with</span>
-                            </div>
-                        </div>
-                        <div class="mt-6 grid grid-cols-2 gap-3">
-                            <button class="sporty-button sporty-card text-gray-700 py-3 font-bold">
-                                <i class="fab fa-google mr-2"></i>Google
-                            </button>
-                            <button class="sporty-button sporty-card text-gray-700 py-3 font-bold">
-                                <i class="fab fa-facebook mr-2"></i>Facebook
-                            </button>
-                        </div>
-                    </div>
 
                     <!-- Back to Home -->
                     <div class="mt-8 text-center">
                         <a href="#" class="text-orange-500 hover:text-orange-600 font-semibold" data-page="landing">
                             <i class="fas fa-arrow-left mr-2"></i>Back to Home
                         </a>
+                            </div>
+                            </div>
+                        </div>
+        </div>
+    </div>
+
+    <!-- User Role Selection Page -->
+    <div id="role-selection" class="page">
+        <div class="min-h-screen sporty-bg flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+            <div class="max-w-2xl w-full space-y-8">
+                <!-- Role Selection Container -->
+                <div class="auth-container sporty-shadow-lg p-8">
+                    <!-- Logo -->
+                    <div class="text-center mb-8">
+                        <h1 class="text-4xl font-black text-sporty-gradient mb-2">Welcome to KhelYuva</h1>
+                        <p class="text-gray-600 font-semibold">Choose your role to continue</p>
+                    </div>
+
+                    <!-- Role Selection -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <button id="player-role" class="role-card sporty-card p-8 text-center sporty-shadow" onclick="selectPlayerRole()">
+                            <div class="w-20 h-20 sporty-gradient rounded-full flex items-center justify-center mx-auto mb-6">
+                                <i class="fas fa-running text-3xl text-white"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold text-sporty-gradient-dark mb-4">Player</h3>
+                            <p class="text-gray-600 mb-6">Track your fitness progress, analyze your performance, and improve your athletic abilities with AI-powered insights.</p>
+                            <div class="text-sporty-gradient font-semibold">Continue as Player →</div>
+                            </button>
+
+                        <button id="coach-role" class="role-card sporty-card p-8 text-center sporty-shadow" onclick="selectCoachRole()">
+                            <div class="w-20 h-20 sporty-gradient-alt rounded-full flex items-center justify-center mx-auto mb-6">
+                                <i class="fas fa-chalkboard-teacher text-3xl text-white"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold text-sporty-gradient-dark mb-4">Coach</h3>
+                            <p class="text-gray-600 mb-6">Manage your athletes, analyze team performance, and provide personalized training programs.</p>
+                            <div class="text-sporty-gradient-alt font-semibold">Continue as Coach →</div>
+                            </button>
+                    </div>
+
+                    <!-- Logout Option -->
+                    <div class="mt-8 text-center">
+                        <button id="logout-btn" class="text-gray-500 hover:text-gray-700 font-semibold">
+                            <i class="fas fa-sign-out-alt mr-2"></i>Logout
+                        </button>
                     </div>
                 </div>
             </div>
@@ -432,12 +539,12 @@
                     </div>
                     <h1 class="text-6xl md:text-8xl font-black text-white mb-8 leading-tight">
                         Democratizing Sports
-                        <span class="text-sporty-gradient block">Talent Discovery</span>
+                        <span class="text-white block">Talent Discovery</span>
                     </h1>
                     <p class="text-xl md:text-2xl text-white mb-12 max-w-4xl mx-auto leading-relaxed font-semibold">
                         Revolutionary AI-powered platform that discovers hidden sports talent through 
-                        <span class="text-yellow-300 font-bold">automated video analysis</span> and 
-                        <span class="text-yellow-300 font-bold">real-time performance assessment</span>
+                        <span class="text-green-300 font-bold">automated video analysis</span> and 
+                        <span class="text-green-300 font-bold">real-time performance assessment</span>
                     </p>
                     <div class="flex flex-col sm:flex-row gap-6 justify-center">
                         <button class="sporty-button sporty-gradient text-white px-12 py-5 text-lg font-bold uppercase tracking-wider" onclick="showPage('athlete-portal')">
@@ -455,7 +562,7 @@
                             <div class="text-gray-700 font-bold uppercase tracking-wider">Athletes Analyzed</div>
                         </div>
                         <div class="sporty-card p-8 text-center sporty-shadow">
-                            <div class="text-5xl font-black text-sporty-gradient mb-2">95%</div>
+                            <div class="text-5xl font-black text-sporty-gradient-alt mb-2">95%</div>
                             <div class="text-gray-700 font-bold uppercase tracking-wider">Accuracy Rate</div>
                         </div>
                         <div class="sporty-card p-8 text-center sporty-shadow">
@@ -468,19 +575,19 @@
         </section>
 
         <!-- Stats Section -->
-        <section class="py-16 bg-white">
+        <section class="py-16 sporty-bg-alt">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
                     <div class="text-center">
-                        <div class="text-4xl font-bold text-blue-600 mb-2">10,000+</div>
+                        <div class="text-4xl font-bold text-sporty-gradient mb-2">10,000+</div>
                         <div class="text-gray-600">Athletes Analyzed</div>
                     </div>
                     <div class="text-center">
-                        <div class="text-4xl font-bold text-red-600 mb-2">500+</div>
+                        <div class="text-4xl font-bold text-sporty-gradient-alt mb-2">500+</div>
                         <div class="text-gray-600">Talent Scouts</div>
                     </div>
                     <div class="text-center">
-                        <div class="text-4xl font-bold text-yellow-600 mb-2">50+</div>
+                        <div class="text-4xl font-bold text-sporty-gradient mb-2">50+</div>
                         <div class="text-gray-600">Sports Categories</div>
                     </div>
                 </div>
@@ -488,29 +595,29 @@
         </section>
 
         <!-- How It Works -->
-        <section class="py-16 bg-gray-50">
+        <section class="py-16 sporty-bg">
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <h2 class="text-3xl font-bold text-center text-gray-900 mb-12">How It Works</h2>
+                <h2 class="text-3xl font-bold text-center text-sporty-gradient-dark mb-12">How It Works</h2>
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    <div class="text-center card-hover bg-white p-6 rounded-lg shadow-md">
-                        <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <i class="fas fa-video text-2xl text-blue-600"></i>
+                    <div class="text-center card-hover sporty-card p-6 sporty-shadow">
+                        <div class="w-16 h-16 sporty-gradient rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-video text-2xl text-white"></i>
                         </div>
-                        <h3 class="text-xl font-semibold mb-2">1. Upload Video</h3>
+                        <h3 class="text-xl font-semibold mb-2 text-sporty-gradient-dark">1. Upload Video</h3>
                         <p class="text-gray-600">Record your fitness test and upload it to our platform</p>
                     </div>
-                    <div class="text-center card-hover bg-white p-6 rounded-lg shadow-md">
-                        <div class="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <i class="fas fa-brain text-2xl text-red-600"></i>
+                    <div class="text-center card-hover sporty-card p-6 sporty-shadow">
+                        <div class="w-16 h-16 sporty-gradient-alt rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-brain text-2xl text-white"></i>
                         </div>
-                        <h3 class="text-xl font-semibold mb-2">2. AI Analysis</h3>
+                        <h3 class="text-xl font-semibold mb-2 text-sporty-gradient-dark">2. AI Analysis</h3>
                         <p class="text-gray-600">Our AI analyzes your performance and provides detailed metrics</p>
                     </div>
-                    <div class="text-center card-hover bg-white p-6 rounded-lg shadow-md">
-                        <div class="w-16 h-16 bg-yellow-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <i class="fas fa-trophy text-2xl text-yellow-600"></i>
+                    <div class="text-center card-hover sporty-card p-6 sporty-shadow">
+                        <div class="w-16 h-16 sporty-gradient rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-trophy text-2xl text-white"></i>
                         </div>
-                        <h3 class="text-xl font-semibold mb-2">3. Get Discovered</h3>
+                        <h3 class="text-xl font-semibold mb-2 text-sporty-gradient-dark">3. Get Discovered</h3>
                         <p class="text-gray-600">Connect with scouts and coaches who can help advance your career</p>
                     </div>
                 </div>
@@ -524,7 +631,7 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div class="text-center mb-12">
                     <h1 class="text-5xl font-black text-sporty-gradient mb-4">Athlete Portal</h1>
-                    <p class="text-xl text-gray-700 max-w-2xl mx-auto font-semibold">Real-time AI-powered exercise analysis and performance tracking</p>
+                    <p class="text-xl text-sporty-gradient-dark max-w-2xl mx-auto font-semibold">Real-time AI-powered exercise analysis and performance tracking</p>
                 </div>
                 
                 <!-- Live Analysis Section -->
@@ -536,26 +643,26 @@
                     
                     <!-- Exercise Selection -->
                     <div class="mb-12">
-                        <h3 class="text-2xl font-bold text-gray-700 mb-8 text-center">Select Exercise</h3>
+                        <h3 class="text-2xl font-bold text-sporty-gradient-dark mb-8 text-center">Select Exercise</h3>
                         <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
                             <button class="exercise-option sporty-card p-6 text-center hover:scale-110 transition-all duration-300 sporty-shadow" data-exercise="pushups">
                                 <i class="fas fa-dumbbell text-4xl text-sporty-gradient mb-4"></i>
-                                <div class="font-bold text-gray-700 text-lg">Push-ups</div>
+                                <div class="font-bold text-sporty-gradient-dark text-lg">Push-ups</div>
                                 <div class="text-gray-500 text-sm mt-2 font-semibold">Upper Body</div>
                             </button>
                             <button class="exercise-option sporty-card p-6 text-center hover:scale-110 transition-all duration-300 sporty-shadow" data-exercise="squats">
-                                <i class="fas fa-running text-4xl text-sporty-gradient mb-4"></i>
-                                <div class="font-bold text-gray-700 text-lg">Squats</div>
+                                <i class="fas fa-running text-4xl text-sporty-gradient-alt mb-4"></i>
+                                <div class="font-bold text-sporty-gradient-dark text-lg">Squats</div>
                                 <div class="text-gray-500 text-sm mt-2 font-semibold">Lower Body</div>
                             </button>
                             <button class="exercise-option sporty-card p-6 text-center hover:scale-110 transition-all duration-300 sporty-shadow" data-exercise="bicep-curls">
                                 <i class="fas fa-dumbbell text-4xl text-sporty-gradient mb-4"></i>
-                                <div class="font-bold text-gray-700 text-lg">Bicep Curls</div>
+                                <div class="font-bold text-sporty-gradient-dark text-lg">Bicep Curls</div>
                                 <div class="text-gray-500 text-sm mt-2 font-semibold">Arms</div>
                             </button>
                             <button class="exercise-option sporty-card p-6 text-center hover:scale-110 transition-all duration-300 sporty-shadow" data-exercise="jumping-jacks">
-                                <i class="fas fa-star text-4xl text-sporty-gradient mb-4"></i>
-                                <div class="font-bold text-gray-700 text-lg">Jumping Jacks</div>
+                                <i class="fas fa-star text-4xl text-sporty-gradient-alt mb-4"></i>
+                                <div class="font-bold text-sporty-gradient-dark text-lg">Jumping Jacks</div>
                                 <div class="text-gray-500 text-sm mt-2 font-semibold">Cardio</div>
                             </button>
                         </div>
@@ -564,11 +671,11 @@
                     <!-- Camera Section -->
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
                         <div>
-                            <h3 class="text-2xl font-bold text-gray-700 mb-6">Camera Feed</h3>
+                            <h3 class="text-2xl font-bold text-sporty-gradient-dark mb-6">Camera Feed</h3>
                             <div class="relative bg-black sporty-border overflow-hidden rounded-2xl" style="aspect-ratio: 4/3;">
                                 <video id="videoElement" autoplay muted playsinline class="w-full h-full object-cover"></video>
                                 <canvas id="outputCanvas" class="absolute top-0 left-0 w-full h-full pointer-events-none"></canvas>
-                                <div id="formFeedback" class="absolute top-4 left-4 right-4 sporty-card text-gray-700 p-4 text-sm hidden">
+                                <div id="formFeedback" class="absolute top-4 left-4 right-4 sporty-card text-sporty-gradient-dark p-4 text-sm hidden">
                                     <div id="feedbackText">Position yourself in front of the camera</div>
                                 </div>
                             </div>
@@ -587,11 +694,11 @@
 
                         <!-- Live Stats -->
                         <div>
-                            <h3 class="text-2xl font-bold text-gray-700 mb-8">Live Analysis</h3>
+                            <h3 class="text-2xl font-bold text-sporty-gradient-dark mb-8">Live Analysis</h3>
                             <div class="space-y-6">
                                 <div class="sporty-card p-6 sporty-shadow">
                                     <div class="flex justify-between items-center mb-4">
-                                        <span class="font-bold text-gray-700 text-lg">Reps Counted</span>
+                                        <span class="font-bold text-sporty-gradient-dark text-lg">Reps Counted</span>
                                         <span id="repCount" class="text-4xl font-black text-sporty-gradient">0</span>
                                     </div>
                                     <div class="sporty-progress">
@@ -601,8 +708,8 @@
 
                                 <div class="sporty-card p-6 sporty-shadow">
                                     <div class="flex justify-between items-center mb-4">
-                                        <span class="font-bold text-gray-700 text-lg">Form Score</span>
-                                        <span id="formScore" class="text-4xl font-black text-sporty-gradient">0/100</span>
+                                        <span class="font-bold text-sporty-gradient-dark text-lg">Form Score</span>
+                                        <span id="formScore" class="text-4xl font-black text-sporty-gradient-alt">0/100</span>
                                     </div>
                                     <div class="sporty-progress">
                                         <div id="formProgress" class="sporty-progress-fill transition-all duration-300" style="width: 0%"></div>
@@ -611,7 +718,7 @@
 
                                 <div class="sporty-card p-6 sporty-shadow">
                                     <div class="flex justify-between items-center mb-4">
-                                        <span class="font-bold text-gray-700 text-lg">Stability Score</span>
+                                        <span class="font-bold text-sporty-gradient-dark text-lg">Stability Score</span>
                                         <span id="stabilityScore" class="text-4xl font-black text-sporty-gradient">0/100</span>
                                     </div>
                                     <div class="sporty-progress">
@@ -621,8 +728,8 @@
 
                                 <div class="sporty-card p-6 sporty-shadow">
                                     <div class="flex justify-between items-center mb-4">
-                                        <span class="font-bold text-gray-700 text-lg">Overall Score</span>
-                                        <span id="overallScore" class="text-4xl font-black text-sporty-gradient">0/100</span>
+                                        <span class="font-bold text-sporty-gradient-dark text-lg">Overall Score</span>
+                                        <span id="overallScore" class="text-4xl font-black text-sporty-gradient-alt">0/100</span>
                                     </div>
                                     <div class="sporty-progress">
                                         <div id="overallProgress" class="sporty-progress-fill transition-all duration-300" style="width: 0%"></div>
@@ -632,12 +739,12 @@
 
                             <!-- Exercise Instructions -->
                             <div class="mt-8 sporty-card p-6 sporty-shadow">
-                                <h4 class="font-bold text-gray-700 mb-4 text-lg">Instructions</h4>
+                                <h4 class="font-bold text-sporty-gradient-dark mb-4 text-lg">Instructions</h4>
                                 <ul id="exerciseInstructions" class="text-gray-600 space-y-2">
-                                    <li class="flex items-center"><i class="fas fa-check-circle text-orange-400 mr-3"></i>Select an exercise from above</li>
-                                    <li class="flex items-center"><i class="fas fa-check-circle text-orange-400 mr-3"></i>Position yourself in front of the camera</li>
-                                    <li class="flex items-center"><i class="fas fa-check-circle text-orange-400 mr-3"></i>Start the camera and begin exercising</li>
-                                    <li class="flex items-center"><i class="fas fa-check-circle text-orange-400 mr-3"></i>Maintain proper form for accurate counting</li>
+                                    <li class="flex items-center"><i class="fas fa-check-circle text-sporty-gradient mr-3"></i>Select an exercise from above</li>
+                                    <li class="flex items-center"><i class="fas fa-check-circle text-sporty-gradient mr-3"></i>Position yourself in front of the camera</li>
+                                    <li class="flex items-center"><i class="fas fa-check-circle text-sporty-gradient mr-3"></i>Start the camera and begin exercising</li>
+                                    <li class="flex items-center"><i class="fas fa-check-circle text-sporty-gradient mr-3"></i>Maintain proper form for accurate counting</li>
                                 </ul>
                             </div>
                         </div>
@@ -648,7 +755,7 @@
                 <div class="sporty-card sporty-shadow-lg p-12 mb-12">
                     <div class="text-center mb-8">
                         <h2 class="text-3xl font-black text-sporty-gradient mb-4">Workout Summary</h2>
-                        <p class="text-gray-600">Review your performance and save your workout data</p>
+                        <p class="text-sporty-gradient-dark">Review your performance and save your workout data</p>
                     </div>
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-8">
                         <div class="sporty-card p-8 text-center sporty-shadow">
@@ -656,7 +763,7 @@
                             <div class="text-gray-600 font-semibold uppercase tracking-wider">Total Reps</div>
                         </div>
                         <div class="sporty-card p-8 text-center sporty-shadow">
-                            <div class="text-4xl font-black text-sporty-gradient mb-2" id="summaryFormScore">0</div>
+                            <div class="text-4xl font-black text-sporty-gradient-alt mb-2" id="summaryFormScore">0</div>
                             <div class="text-gray-600 font-semibold uppercase tracking-wider">Form Score</div>
                         </div>
                         <div class="sporty-card p-8 text-center sporty-shadow">
@@ -692,23 +799,23 @@
                         </div>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                             <div>
-                                <h3 class="text-xl font-bold text-gray-700 mb-4">Advanced Computer Vision</h3>
+                                <h3 class="text-xl font-bold text-sporty-gradient-dark mb-4">Advanced Computer Vision</h3>
                                 <ul class="space-y-2 text-gray-600">
-                                    <li><i class="fas fa-check text-orange-500 mr-2"></i>Real-time rep counting</li>
-                                    <li><i class="fas fa-check text-orange-500 mr-2"></i>Jump height measurement</li>
-                                    <li><i class="fas fa-check text-orange-500 mr-2"></i>Form analysis and correction</li>
-                                    <li><i class="fas fa-check text-orange-500 mr-2"></i>Cheat detection algorithms</li>
-                                    <li><i class="fas fa-check text-orange-500 mr-2"></i>Performance benchmarking</li>
+                                    <li><i class="fas fa-check text-sporty-gradient mr-2"></i>Real-time rep counting</li>
+                                    <li><i class="fas fa-check text-sporty-gradient mr-2"></i>Jump height measurement</li>
+                                    <li><i class="fas fa-check text-sporty-gradient mr-2"></i>Form analysis and correction</li>
+                                    <li><i class="fas fa-check text-sporty-gradient mr-2"></i>Cheat detection algorithms</li>
+                                    <li><i class="fas fa-check text-sporty-gradient mr-2"></i>Performance benchmarking</li>
                                 </ul>
                             </div>
                             <div>
-                                <h3 class="text-xl font-bold text-gray-700 mb-4">Machine Learning Models</h3>
+                                <h3 class="text-xl font-bold text-sporty-gradient-dark mb-4">Machine Learning Models</h3>
                                 <ul class="space-y-2 text-gray-600">
-                                    <li><i class="fas fa-check text-orange-500 mr-2"></i>Pose estimation and tracking</li>
-                                    <li><i class="fas fa-check text-orange-500 mr-2"></i>Biomechanical analysis</li>
-                                    <li><i class="fas fa-check text-orange-500 mr-2"></i>Injury risk assessment</li>
-                                    <li><i class="fas fa-check text-orange-500 mr-2"></i>Performance prediction</li>
-                                    <li><i class="fas fa-check text-orange-500 mr-2"></i>Personalized recommendations</li>
+                                    <li><i class="fas fa-check text-sporty-gradient-alt mr-2"></i>Pose estimation and tracking</li>
+                                    <li><i class="fas fa-check text-sporty-gradient-alt mr-2"></i>Biomechanical analysis</li>
+                                    <li><i class="fas fa-check text-sporty-gradient-alt mr-2"></i>Injury risk assessment</li>
+                                    <li><i class="fas fa-check text-sporty-gradient-alt mr-2"></i>Performance prediction</li>
+                                    <li><i class="fas fa-check text-sporty-gradient-alt mr-2"></i>Personalized recommendations</li>
                                 </ul>
                             </div>
                         </div>
@@ -719,21 +826,21 @@
                 <section class="mb-16">
                     <div class="sporty-card sporty-shadow-lg p-8">
                         <div class="flex items-center mb-6">
-                            <i class="fas fa-vr-cardboard text-4xl text-sporty-gradient mr-4"></i>
-                            <h2 class="text-3xl font-bold text-sporty-gradient">AR-Based Virtual Coach</h2>
+                            <i class="fas fa-vr-cardboard text-4xl text-sporty-gradient-alt mr-4"></i>
+                            <h2 class="text-3xl font-bold text-sporty-gradient-alt">AR-Based Virtual Coach</h2>
                         </div>
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                             <div>
-                                <h3 class="text-xl font-bold text-gray-700 mb-4">Immersive Training</h3>
+                                <h3 class="text-xl font-bold text-sporty-gradient-dark mb-4">Immersive Training</h3>
                                 <p class="text-gray-600 mb-4">Experience personalized coaching through augmented reality technology that overlays real-time feedback and instructions.</p>
                                 <ul class="space-y-2 text-gray-600">
-                                    <li><i class="fas fa-check text-orange-500 mr-2"></i>Real-time form correction</li>
-                                    <li><i class="fas fa-check text-orange-500 mr-2"></i>Virtual training partners</li>
-                                    <li><i class="fas fa-check text-orange-500 mr-2"></i>Interactive workout plans</li>
+                                    <li><i class="fas fa-check text-sporty-gradient-alt mr-2"></i>Real-time form correction</li>
+                                    <li><i class="fas fa-check text-sporty-gradient-alt mr-2"></i>Virtual training partners</li>
+                                    <li><i class="fas fa-check text-sporty-gradient-alt mr-2"></i>Interactive workout plans</li>
                                 </ul>
                             </div>
                             <div class="sporty-card p-6 text-center sporty-shadow">
-                                <i class="fas fa-mobile-alt text-6xl text-sporty-gradient mb-4"></i>
+                                <i class="fas fa-mobile-alt text-6xl text-sporty-gradient-alt mb-4"></i>
                                 <p class="text-gray-600 font-semibold">AR features coming soon!</p>
                             </div>
                         </div>
@@ -1026,21 +1133,321 @@
         </div>
     </div>
 
+    <!-- Player Search Page -->
+    <div id="player-search" class="page">
+        <div class="pt-24 pb-16 sporty-bg min-h-screen">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h1 class="text-5xl font-black text-sporty-gradient mb-4">Player Search</h1>
+                    <p class="text-xl text-sporty-gradient-dark max-w-2xl mx-auto">Discover talented athletes and view their performance analytics</p>
+                </div>
+                
+                <!-- Search Section -->
+                <div class="sporty-card sporty-shadow-lg p-8 mb-12">
+                    <div class="text-center mb-8">
+                        <h2 class="text-3xl font-black text-sporty-gradient mb-4">Find Players</h2>
+                        <p class="text-gray-600">Search by name, sport, or performance metrics</p>
+                    </div>
+                    
+                    <!-- Search Form -->
+                    <div class="max-w-2xl mx-auto">
+                        <div class="flex gap-4 mb-6">
+                            <input type="text" id="player-search-input" placeholder="Search by name, sport, or location..." class="sporty-input flex-1 px-6 py-4 text-lg">
+                            <button id="search-players-btn" class="sporty-button sporty-gradient px-8 py-4 font-bold uppercase tracking-wider">
+                                <i class="fas fa-search mr-2"></i>Search
+                            </button>
+                        </div>
+                        
+                        <!-- Filter Options -->
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                            <select id="sport-filter" class="sporty-input px-4 py-3">
+                                <option value="">All Sports</option>
+                                <option value="athletics">Athletics</option>
+                                <option value="basketball">Basketball</option>
+                                <option value="football">Football</option>
+                                <option value="cricket">Cricket</option>
+                                <option value="swimming">Swimming</option>
+                                <option value="gymnastics">Gymnastics</option>
+                            </select>
+                            <select id="location-filter" class="sporty-input px-4 py-3">
+                                <option value="">All Locations</option>
+                                <option value="delhi">Delhi</option>
+                                <option value="mumbai">Mumbai</option>
+                                <option value="bangalore">Bangalore</option>
+                                <option value="chennai">Chennai</option>
+                                <option value="kolkata">Kolkata</option>
+                                <option value="hyderabad">Hyderabad</option>
+                            </select>
+                            <select id="skill-filter" class="sporty-input px-4 py-3">
+                                <option value="">All Skill Levels</option>
+                                <option value="beginner">Beginner</option>
+                                <option value="intermediate">Intermediate</option>
+                                <option value="advanced">Advanced</option>
+                                <option value="professional">Professional</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Search Results -->
+                <div id="search-results" class="space-y-6">
+                    <!-- Sample Players -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Sample Player 1 -->
+                        <div class="player-card sporty-card p-6 sporty-shadow hover:scale-105 transition-all duration-300">
+                            <div class="flex items-center mb-4">
+                                <div class="w-16 h-16 sporty-gradient rounded-full flex items-center justify-center mr-4">
+                                    <span class="text-white font-bold text-xl">AR</span>
+                                </div>
+                                <div>
+                                    <h3 class="text-xl font-bold text-sporty-gradient-dark">Arjun Sharma</h3>
+                                    <p class="text-gray-600">Basketball • Delhi</p>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 mb-4">
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-sporty-gradient">85</div>
+                                    <div class="text-sm text-gray-600">Overall Score</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-sporty-gradient-alt">24</div>
+                                    <div class="text-sm text-gray-600">Sessions</div>
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span>Best Performance</span>
+                                    <span>92/100</span>
+                                </div>
+                                <div class="sporty-progress">
+                                    <div class="sporty-progress-fill" style="width: 92%"></div>
+                                </div>
+                            </div>
+                            <button class="sporty-button sporty-gradient w-full py-3 font-bold uppercase tracking-wider" onclick="viewPlayerProfile('arjun-sharma')">
+                                <i class="fas fa-eye mr-2"></i>View Profile
+                            </button>
+                        </div>
+
+                        <!-- Sample Player 2 -->
+                        <div class="player-card sporty-card p-6 sporty-shadow hover:scale-105 transition-all duration-300">
+                            <div class="flex items-center mb-4">
+                                <div class="w-16 h-16 sporty-gradient-alt rounded-full flex items-center justify-center mr-4">
+                                    <span class="text-white font-bold text-xl">PS</span>
+                                </div>
+                                <div>
+                                    <h3 class="text-xl font-bold text-sporty-gradient-dark">Priya Singh</h3>
+                                    <p class="text-gray-600">Athletics • Mumbai</p>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 mb-4">
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-sporty-gradient">92</div>
+                                    <div class="text-sm text-gray-600">Overall Score</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-sporty-gradient-alt">18</div>
+                                    <div class="text-sm text-gray-600">Sessions</div>
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span>Best Performance</span>
+                                    <span>96/100</span>
+                                </div>
+                                <div class="sporty-progress">
+                                    <div class="sporty-progress-fill" style="width: 96%"></div>
+                                </div>
+                            </div>
+                            <button class="sporty-button sporty-gradient w-full py-3 font-bold uppercase tracking-wider" onclick="viewPlayerProfile('priya-singh')">
+                                <i class="fas fa-eye mr-2"></i>View Profile
+                            </button>
+                        </div>
+
+                        <!-- Sample Player 3 -->
+                        <div class="player-card sporty-card p-6 sporty-shadow hover:scale-105 transition-all duration-300">
+                            <div class="flex items-center mb-4">
+                                <div class="w-16 h-16 sporty-gradient rounded-full flex items-center justify-center mr-4">
+                                    <span class="text-white font-bold text-xl">RK</span>
+                                </div>
+                                <div>
+                                    <h3 class="text-xl font-bold text-sporty-gradient-dark">Rahul Kumar</h3>
+                                    <p class="text-gray-600">Football • Bangalore</p>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 mb-4">
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-sporty-gradient">78</div>
+                                    <div class="text-sm text-gray-600">Overall Score</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-sporty-gradient-alt">31</div>
+                                    <div class="text-sm text-gray-600">Sessions</div>
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span>Best Performance</span>
+                                    <span>88/100</span>
+                                </div>
+                                <div class="sporty-progress">
+                                    <div class="sporty-progress-fill" style="width: 88%"></div>
+                                </div>
+                            </div>
+                            <button class="sporty-button sporty-gradient w-full py-3 font-bold uppercase tracking-wider" onclick="viewPlayerProfile('rahul-kumar')">
+                                <i class="fas fa-eye mr-2"></i>View Profile
+                            </button>
+                        </div>
+
+                        <!-- Sample Player 4 -->
+                        <div class="player-card sporty-card p-6 sporty-shadow hover:scale-105 transition-all duration-300">
+                            <div class="flex items-center mb-4">
+                                <div class="w-16 h-16 sporty-gradient-alt rounded-full flex items-center justify-center mr-4">
+                                    <span class="text-white font-bold text-xl">SM</span>
+                                </div>
+                                <div>
+                                    <h3 class="text-xl font-bold text-sporty-gradient-dark">Sneha Mehta</h3>
+                                    <p class="text-gray-600">Swimming • Chennai</p>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 mb-4">
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-sporty-gradient">89</div>
+                                    <div class="text-sm text-gray-600">Overall Score</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-sporty-gradient-alt">22</div>
+                                    <div class="text-sm text-gray-600">Sessions</div>
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span>Best Performance</span>
+                                    <span>94/100</span>
+                                </div>
+                                <div class="sporty-progress">
+                                    <div class="sporty-progress-fill" style="width: 94%"></div>
+                                </div>
+                            </div>
+                            <button class="sporty-button sporty-gradient w-full py-3 font-bold uppercase tracking-wider" onclick="viewPlayerProfile('sneha-mehta')">
+                                <i class="fas fa-eye mr-2"></i>View Profile
+                            </button>
+                        </div>
+
+                        <!-- Sample Player 5 -->
+                        <div class="player-card sporty-card p-6 sporty-shadow hover:scale-105 transition-all duration-300">
+                            <div class="flex items-center mb-4">
+                                <div class="w-16 h-16 sporty-gradient rounded-full flex items-center justify-center mr-4">
+                                    <span class="text-white font-bold text-xl">VP</span>
+                                </div>
+                                <div>
+                                    <h3 class="text-xl font-bold text-sporty-gradient-dark">Vikram Patel</h3>
+                                    <p class="text-gray-600">Cricket • Kolkata</p>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 mb-4">
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-sporty-gradient">81</div>
+                                    <div class="text-sm text-gray-600">Overall Score</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-sporty-gradient-alt">27</div>
+                                    <div class="text-sm text-gray-600">Sessions</div>
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span>Best Performance</span>
+                                    <span>90/100</span>
+                                </div>
+                                <div class="sporty-progress">
+                                    <div class="sporty-progress-fill" style="width: 90%"></div>
+                                </div>
+                            </div>
+                            <button class="sporty-button sporty-gradient w-full py-3 font-bold uppercase tracking-wider" onclick="viewPlayerProfile('vikram-patel')">
+                                <i class="fas fa-eye mr-2"></i>View Profile
+                            </button>
+                        </div>
+
+                        <!-- Sample Player 6 -->
+                        <div class="player-card sporty-card p-6 sporty-shadow hover:scale-105 transition-all duration-300">
+                            <div class="flex items-center mb-4">
+                                <div class="w-16 h-16 sporty-gradient-alt rounded-full flex items-center justify-center mr-4">
+                                    <span class="text-white font-bold text-xl">AG</span>
+                                </div>
+                                <div>
+                                    <h3 class="text-xl font-bold text-sporty-gradient-dark">Ananya Gupta</h3>
+                                    <p class="text-gray-600">Gymnastics • Hyderabad</p>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4 mb-4">
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-sporty-gradient">95</div>
+                                    <div class="text-sm text-gray-600">Overall Score</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="text-2xl font-bold text-sporty-gradient-alt">15</div>
+                                    <div class="text-sm text-gray-600">Sessions</div>
+                                </div>
+                            </div>
+                            <div class="mb-4">
+                                <div class="flex justify-between text-sm mb-1">
+                                    <span>Best Performance</span>
+                                    <span>98/100</span>
+                                </div>
+                                <div class="sporty-progress">
+                                    <div class="sporty-progress-fill" style="width: 98%"></div>
+                                </div>
+                            </div>
+                            <button class="sporty-button sporty-gradient w-full py-3 font-bold uppercase tracking-wider" onclick="viewPlayerProfile('ananya-gupta')">
+                                <i class="fas fa-eye mr-2"></i>View Profile
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Supabase integration removed for demo purposes -->
     <script src="khelyuva.js"></script>
     <script src="khelyuva-data-storage.js"></script>
     <script src="khelyuva-pose-detection.js"></script>
     <script src="khelyuva-dashboard.js"></script>
     
-    <!-- Auth Page JavaScript -->
+    <!-- Enhanced Auth and Role Selection JavaScript -->
     <script>
-        // Auth page functionality
+        // Enhanced authentication and role selection functionality
         document.addEventListener('DOMContentLoaded', function() {
+            console.log('Auth script loaded');
+            
             const loginTab = document.getElementById('login-tab');
             const signupTab = document.getElementById('signup-tab');
             const loginForm = document.getElementById('login-form');
             const signupForm = document.getElementById('signup-form');
+            const playerRoleBtn = document.getElementById('player-role');
+            const coachRoleBtn = document.getElementById('coach-role');
+            const logoutBtn = document.getElementById('logout-btn');
+            
+            console.log('Elements found:', {
+                loginTab: !!loginTab,
+                signupTab: !!signupTab,
+                loginForm: !!loginForm,
+                signupForm: !!signupForm,
+                playerRoleBtn: !!playerRoleBtn,
+                coachRoleBtn: !!coachRoleBtn,
+                logoutBtn: !!logoutBtn
+            });
+            
+            // Check if user is already logged in (demo mode)
+            const isLoggedIn = localStorage.getItem('demoLoggedIn');
+            if (isLoggedIn) {
+                console.log('User already logged in, showing role selection');
+                showPage('role-selection');
+                return;
+            }
             
             // Tab switching
+            if (loginTab && signupTab && loginForm && signupForm) {
             loginTab.addEventListener('click', function() {
                 loginTab.classList.add('font-bold', 'text-orange-500', 'border-b-2', 'border-orange-500');
                 loginTab.classList.remove('text-gray-500', 'border-b-2', 'border-transparent');
@@ -1058,22 +1465,208 @@
                 signupForm.classList.remove('hidden');
                 loginForm.classList.add('hidden');
             });
+            }
             
-            // Form submissions (simulated)
-            document.getElementById('login-form').addEventListener('submit', function(e) {
+            // Login form submission (demo mode - accepts any credentials)
+            if (loginForm) {
+                console.log('Adding submit listener to login form');
+                loginForm.addEventListener('submit', function(e) {
                 e.preventDefault();
-                alert('Login functionality will be implemented with backend integration!');
-                // For now, just navigate to landing page
+                    console.log('Login form submitted');
+                    const email = loginForm.querySelector('input[type="email"]').value;
+                    const password = loginForm.querySelector('input[type="password"]').value;
+                    
+                    console.log('Login credentials:', { email, password: password ? '***' : 'empty' });
+                    
+                    // Demo mode - accept any non-empty credentials
+                    if (email && password) {
+                        localStorage.setItem('demoLoggedIn', 'true');
+                        localStorage.setItem('demoUserEmail', email);
+                        console.log('Login successful, showing role selection');
+                        showPage('role-selection');
+                    } else {
+                        alert('Please enter both email and password');
+                    }
+                });
+            } else {
+                console.log('Login form not found');
+            }
+            
+            // Signup form submission (demo mode - accepts any credentials)
+            if (signupForm) {
+                signupForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                    const email = signupForm.querySelector('input[type="email"]').value;
+                    const password = signupForm.querySelector('input[type="password"]').value;
+                    const firstName = signupForm.querySelector('input[placeholder="First name"]').value;
+                    const lastName = signupForm.querySelector('input[placeholder="Last name"]').value;
+                    const sport = signupForm.querySelector('select').value;
+                    
+                    // Demo mode - accept any non-empty credentials
+                    if (email && password && firstName && lastName) {
+                        localStorage.setItem('demoLoggedIn', 'true');
+                        localStorage.setItem('demoUserEmail', email);
+                        localStorage.setItem('demoUserData', JSON.stringify({
+                            firstName: firstName,
+                            lastName: lastName,
+                            sport: sport
+                        }));
+                        alert('Demo mode: Account created successfully!');
+                        showPage('role-selection');
+                    } else {
+                        alert('Please fill in all required fields');
+                    }
+                });
+            }
+            
+            // Role selection
+            if (playerRoleBtn) {
+                console.log('Adding click listener to player role button');
+                playerRoleBtn.addEventListener('click', function() {
+                    console.log('Player role button clicked');
+                    localStorage.setItem('userRole', 'player');
                 showPage('landing');
             });
+            } else {
+                console.log('Player role button not found');
+            }
             
-            document.getElementById('signup-form').addEventListener('submit', function(e) {
-                e.preventDefault();
-                alert('Signup functionality will be implemented with backend integration!');
-                // For now, just navigate to landing page
-                showPage('landing');
-            });
+            if (coachRoleBtn) {
+                console.log('Adding click listener to coach role button');
+                coachRoleBtn.addEventListener('click', function() {
+                    console.log('Coach role button clicked');
+                    localStorage.setItem('userRole', 'coach');
+                    // Redirect to coach dashboard
+                    window.location.href = 'coach-dashboard.html';
+                });
+            } else {
+                console.log('Coach role button not found');
+            }
+            
+            // Logout functionality (demo mode)
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', function() {
+                    localStorage.removeItem('demoLoggedIn');
+                    localStorage.removeItem('demoUserEmail');
+                    localStorage.removeItem('demoUserData');
+                    localStorage.removeItem('userRole');
+                    showPage('auth');
+                });
+            }
+            
+            // Player search functionality
+            const searchInput = document.getElementById('player-search-input');
+            const searchBtn = document.getElementById('search-players-btn');
+            
+            if (searchBtn) {
+                searchBtn.addEventListener('click', function() {
+                    const query = searchInput ? searchInput.value : '';
+                    searchPlayers(query);
+                });
+            }
+            
+            if (searchInput) {
+                searchInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        searchPlayers(this.value);
+                    }
+                });
+            }
         });
+        
+        // Player search function
+        function searchPlayers(query) {
+            const playerCards = document.querySelectorAll('.player-card');
+            const searchTerm = query.toLowerCase();
+            
+            playerCards.forEach(card => {
+                const playerName = card.querySelector('h3').textContent.toLowerCase();
+                const playerSport = card.querySelector('p').textContent.toLowerCase();
+                
+                if (playerName.includes(searchTerm) || playerSport.includes(searchTerm)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+        
+        // View player profile function
+        function viewPlayerProfile(playerId) {
+            // In a real application, this would open a detailed player profile
+            alert(`Opening detailed profile for ${playerId}...\n\nThis would show:\n- Complete performance history\n- Training progress\n- Achievements\n- Contact information\n- Coach notes`);
+        }
+        
+        // Filter functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const sportFilter = document.getElementById('sport-filter');
+            const locationFilter = document.getElementById('location-filter');
+            const skillFilter = document.getElementById('skill-filter');
+            
+            function applyFilters() {
+                const sportValue = sportFilter ? sportFilter.value : '';
+                const locationValue = locationFilter ? locationFilter.value : '';
+                const skillValue = skillFilter ? skillFilter.value : '';
+                
+                const playerCards = document.querySelectorAll('.player-card');
+                
+                playerCards.forEach(card => {
+                    const playerSport = card.querySelector('p').textContent.toLowerCase();
+                    let showCard = true;
+                    
+                    if (sportValue && !playerSport.includes(sportValue)) {
+                        showCard = false;
+                    }
+                    
+                    card.style.display = showCard ? 'block' : 'none';
+                });
+            }
+            
+            if (sportFilter) sportFilter.addEventListener('change', applyFilters);
+            if (locationFilter) locationFilter.addEventListener('change', applyFilters);
+            if (skillFilter) skillFilter.addEventListener('change', applyFilters);
+        });
+        
+        // Global showPage function for debugging
+        window.showPage = function(pageName) {
+            console.log('Global showPage called with:', pageName);
+            
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+
+            // Show selected page
+            const targetPage = document.getElementById(pageName);
+            if (targetPage) {
+                targetPage.classList.add('active');
+                console.log('Page shown:', pageName);
+            } else {
+                console.error('Page not found:', pageName);
+            }
+
+            // Update active nav link
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            const activeLink = document.querySelector(`[data-page="${pageName}"]`);
+            if (activeLink) {
+                activeLink.classList.add('active');
+            }
+        };
+        
+        // Global role selection functions
+        window.selectPlayerRole = function() {
+            console.log('Player role selected via onclick');
+            localStorage.setItem('userRole', 'player');
+            showPage('landing');
+        };
+        
+        window.selectCoachRole = function() {
+            console.log('Coach role selected via onclick');
+            localStorage.setItem('userRole', 'coach');
+            window.location.href = 'coach-dashboard.html';
+        };
     </script>
 </body>
 </html>
